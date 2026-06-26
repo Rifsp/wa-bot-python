@@ -1,6 +1,9 @@
+node_modules/
+wa-sessions/
+.wwebjs_cache/
+.env
+whatsapp-session/
 __pycache__/
 *.pyc
 venv/
 .venv/
-.env
-whatsapp-session/
