@@ -74,16 +74,16 @@ app.post('/send', async (req, res) => {
         if (!await isAuthenticated()) {
             return res.status(401).json({ status: 'error', message: 'WhatsApp belum login. Akses /qr untuk scan QR code' });
         }
-        const { nomor, pesan } = req.body || {};
-        if (!nomor || !pesan) {
-            return res.status(400).json({ status: 'error', message: 'Parameter nomor dan pesan wajib diisi' });
+        const { number, message } = req.body || {};
+        if (!number || !message) {
+            return res.status(400).json({ status: 'error', message: 'Parameter number dan message wajib diisi' });
         }
-        let no = nomor.replace(/[+\s-]/g, '');
+        let no = number.replace(/[+\s-]/g, '');
         if (no.startsWith('0')) {
             no = '62' + no.slice(1);
         }
         const chatId = no.includes('@c.us') ? no : `${no}@c.us`;
-        await client.sendMessage(chatId, pesan);
+        await client.sendMessage(chatId, message);
         res.json({ status: 'ok', message: 'Pesan berhasil dikirim' });
     } catch (err) {
         res.status(500).json({ status: 'error', message: err.message });
