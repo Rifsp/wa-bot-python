@@ -1,6 +1,9 @@
+require('dotenv').config();
+
 const { Client, LocalAuth } = require('whatsapp-web.js');
 const express = require('express');
 const QRCode = require('qrcode');
+const telegram = require('./telegram');
 
 const app = express();
 app.use(express.json());
@@ -23,6 +26,7 @@ client.on('qr', async (qr) => {
 client.on('ready', () => {
     lastQrDataUrl = null;
     console.log('WhatsApp siap');
+    telegram.init(client);
 });
 
 client.on('authenticated', () => {
@@ -85,6 +89,19 @@ app.post('/send', async (req, res) => {
         const chatId = no.includes('@c.us') ? no : `${no}@c.us`;
         await client.sendMessage(chatId, message);
         res.json({ status: 'ok', message: 'Pesan berhasil dikirim' });
+    } catch (err) {
+        res.status(500).json({ status: 'error', message: err.message });
+    }
+});
+
+app.post('/notify-admin', async (req, res) => {
+    try {
+        const { number, message } = req.body || {};
+        if (!number || !message) {
+            return res.status(400).json({ status: 'error', message: 'Parameter number dan message wajib diisi' });
+        }
+        await telegram.notifyAdmin(number, message);
+        res.json({ status: 'ok', message: 'Notifikasi terkirim ke Telegram' });
     } catch (err) {
         res.status(500).json({ status: 'error', message: err.message });
     }
